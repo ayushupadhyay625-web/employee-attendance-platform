@@ -1,112 +1,96 @@
+
 import {
-  CheckCircle2,
+  Activity,
   Clock3,
-  ListChecks,
-  Rocket,
-  UsersRound,
+  ClipboardCheck,
+  Users,
 } from "lucide-react";
 
-import type { ReportsSummary } from "../../pages/Reports";
+import type { ReportsSummary } from "./reportTypes";
 
-type StatsCardsProps = {
+interface StatsCardsProps {
   summary: ReportsSummary;
-  loading: boolean;
-};
+}
 
-const Sparkline = ({ color }: { color: string }) => (
-  <svg viewBox="0 0 150 42" className="mt-3 h-10 w-full" aria-hidden="true">
-    <path
-      d="M2 34 C18 30, 22 35, 34 28 S52 31, 62 24 S78 26, 88 18 S108 23, 118 13 S137 15, 148 6"
-      fill="none"
-      stroke={color}
-      strokeWidth="2.5"
-      strokeLinecap="round"
-    />
-  </svg>
-);
-
-const StatsCards = ({ summary, loading }: StatsCardsProps) => {
-  const cards = [
+const StatsCards = ({ summary }: StatsCardsProps) => {
+  const stats = [
     {
-      label: "Total Employees",
-      value: summary.totalEmployees,
-      icon: UsersRound,
-      color: "#1677ff",
-      chip: "▲ 24",
+      title: "Total Employees",
+      value: Number(
+        summary.totalEmployees ?? 0
+      ).toLocaleString("en-IN"),
+      icon: Users,
+      iconStyle: "bg-violet-100 text-violet-700",
+      description: "Registered employees",
     },
     {
-      label: "Attendance Rate",
-      value: `${summary.attendanceRate}%`,
-      icon: CheckCircle2,
-      color: "#10b981",
-      chip: "▲ 8.35%",
+      title: "Attendance Rate",
+      value: `${Number(
+        summary.attendanceRate ?? 0
+      ).toFixed(1)}%`,
+      icon: ClipboardCheck,
+      iconStyle: "bg-emerald-100 text-emerald-700",
+      description: "Overall attendance",
     },
     {
-      label: "Average Productivity",
-      value: `${summary.averageProductivity}%`,
-      icon: Rocket,
-      color: "#7c3aed",
-      chip: "▲ 5.56%",
+      title: "Average Productivity",
+      value: `${Number(
+        summary.averageProductivity ??
+          summary.productivityScore ??
+          0
+      ).toFixed(1)}%`,
+      icon: Activity,
+      iconStyle: "bg-indigo-100 text-indigo-700",
+      description: "Employee productivity",
     },
     {
-      label: "Task Completion",
-      value: `${summary.taskCompletionRate}%`,
-      icon: ListChecks,
-      color: "#f97316",
-      chip: "▲ 7.43%",
-    },
-    {
-      label: "Total Work Hours",
-      value: summary.totalWorkHours.toLocaleString("en-IN"),
+      title: "Total Work Hours",
+      value: Number(
+        summary.totalWorkHours ??
+          summary.workingHours ??
+          0
+      ).toFixed(1),
       icon: Clock3,
-      color: "#1677ff",
-      chip: "▲ 789.52",
+      iconStyle: "bg-amber-100 text-amber-700",
+      description: "Recorded working hours",
     },
   ];
 
   return (
-    <section className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-      {cards.map(({ label, value, icon: Icon, color, chip }) => (
-        <article
-          key={label}
-          className="premium-card group rounded-[24px] border border-white/80 bg-white p-5 shadow-[0_16px_40px_rgba(66,78,124,0.10)]"
-        >
-          <div className="premium-card-content">
-            <div className="flex items-start justify-between">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {stats.map((stat) => {
+        const Icon = stat.icon;
+
+        return (
+          <div
+            key={stat.title}
+            className="premium-card rounded-2xl border border-white/80 bg-white p-5 shadow-[0_12px_30px_rgba(66,78,124,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+          >
+            <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-slate-500">
-                  {label}
+                <p className="text-sm font-medium text-slate-500">
+                  {stat.title}
                 </p>
 
-                <p className="mt-2 text-2xl font-bold text-[#10194d] transition-transform duration-300 group-hover:scale-105">
-                  {loading ? "..." : value}
-                </p>
+                <h3 className="mt-2 text-2xl font-bold text-[#10194d]">
+                  {stat.value}
+                </h3>
               </div>
 
               <div
-                className="grid h-12 w-12 place-items-center rounded-full transition duration-500 group-hover:rotate-6 group-hover:scale-110"
-                style={{
-                  backgroundColor: `${color}18`,
-                  color,
-                }}
+                className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${stat.iconStyle}`}
               >
                 <Icon size={22} />
               </div>
             </div>
 
-            <p className="mt-3 text-xs font-semibold" style={{ color }}>
-              {chip}
+            <p className="mt-3 text-xs text-slate-400">
+              {stat.description}
             </p>
-
-            <p className="mt-1 text-[11px] text-slate-400">
-              from last month
-            </p>
-
-            <Sparkline color={color} />
           </div>
-        </article>
-      ))}
-    </section>
+        );
+      })}
+    </div>
   );
 };
 

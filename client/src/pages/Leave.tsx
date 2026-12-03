@@ -20,7 +20,7 @@ import { useAuth } from "../context/AuthContext";
 import LeaveHeader from "../components/leaves/LeaveHeader";
 import LeaveModal, {
   type LeaveFormData,
-} from "../components/leaves/LeaveModalTemp";
+} from "../components/leaves/LeaveModal";
 import LeaveSkeleton from "../components/leaves/LeaveSkeleton";
 import LeaveStatCard from "../components/leaves/LeaveStatCard";
 import LeaveStatusBadge, {

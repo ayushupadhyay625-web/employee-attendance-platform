@@ -7,7 +7,9 @@ import {
   UserRound,
 } from "lucide-react";
 
-import type { TopEmployee } from "../../pages/Reports";
+import type {
+  TopEmployee,
+} from "./reportTypes";
 
 type TopPerformersProps = {
   employees: TopEmployee[];

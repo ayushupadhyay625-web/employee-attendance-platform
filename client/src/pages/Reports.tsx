@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AccessTimeRounded,
@@ -39,14 +40,9 @@ import type {
   DepartmentPerformance,
 } from "../components/reports/DepartmentPerformanceTable";
 
-interface ReportsSummary {
-  totalEmployees: number;
-  attendanceRate: number;
-  productivityScore: number;
-  totalLeaveRequests: number;
-  completedTasks: number;
-  workingHours: number;
-}
+import type {
+  ReportsSummary,
+} from "../components/reports/reportTypes";
 
 interface RawProductivityTrendPoint {
   date?: string;
@@ -266,23 +262,18 @@ const Reports = () => {
           totalEmployees: safeNumber(
             receivedSummary.totalEmployees
           ),
-
           attendanceRate: safeNumber(
             receivedSummary.attendanceRate
           ),
-
           productivityScore: safeNumber(
             receivedSummary.productivityScore
           ),
-
           totalLeaveRequests: safeNumber(
             receivedSummary.totalLeaveRequests
           ),
-
           completedTasks: safeNumber(
             receivedSummary.completedTasks
           ),
-
           workingHours: safeNumber(
             receivedSummary.workingHours
           ),
@@ -549,163 +540,131 @@ const Reports = () => {
   };
 
   if (loading) {
-  return (
-    <div className="min-h-screen bg-slate-50 px-4 py-5 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1600px]">
-        <ReportsSkeleton />
+    return (
+      <div className="min-h-screen bg-slate-50 px-4 py-5 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1600px]">
+          <ReportsSkeleton />
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
-return (
-  <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.10),_transparent_30%),radial-gradient(circle_at_top_right,_rgba(14,165,233,0.08),_transparent_28%),#f8fafc] px-4 py-5 sm:px-6 lg:px-8">
-    <div className="mx-auto max-w-[1600px] space-y-6">
-      <ReportsHeader
-        totalEmployees={
-          summary.totalEmployees
-        }
-        attendanceRate={
-          summary.attendanceRate
-        }
-        productivityScore={
-          summary.productivityScore
-        }
-        onExport={exportReport}
-      />
-
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <ReportsStatCard
-          title="Total Employees"
-          value={
+  return (
+    <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.10),_transparent_30%),radial-gradient(circle_at_top_right,_rgba(14,165,233,0.08),_transparent_28%),#f8fafc] px-4 py-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1600px] space-y-6">
+        <ReportsHeader
+          totalEmployees={
             summary.totalEmployees
           }
-          note="Employees included in the selected report period."
-          icon={<GroupsRounded />}
-          tone="blue"
-          index={0}
+          attendanceRate={
+            summary.attendanceRate
+          }
+          productivityScore={
+            summary.productivityScore
+          }
+          onExport={exportReport}
         />
 
-        <ReportsStatCard
-          title="Attendance Rate"
-          value={`${Number(
-            summary.attendanceRate ?? 0
-          ).toFixed(1)}%`}
-          note="Average attendance across the selected workforce."
-          icon={
-            <AccessTimeRounded />
-          }
-          tone="green"
-          index={1}
-        />
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <ReportsStatCard
+            title="Total Employees"
+            value={summary.totalEmployees}
+            note="Employees included in the selected report period."
+            icon={<GroupsRounded />}
+            tone="blue"
+            index={0}
+          />
 
-        <ReportsStatCard
-          title="Completed Tasks"
-          value={
-            summary.completedTasks
-          }
-          note={`${Number(
-            summary.workingHours ?? 0
-          ).toFixed(
-            1
-          )} working hours recorded.`}
-          icon={
-            <AssignmentTurnedInRounded />
-          }
-          tone="purple"
-          index={2}
-        />
+          <ReportsStatCard
+            title="Attendance Rate"
+            value={`${Number(
+              summary.attendanceRate ?? 0
+            ).toFixed(1)}%`}
+            note="Average attendance across the selected workforce."
+            icon={<AccessTimeRounded />}
+            tone="green"
+            index={1}
+          />
 
-        <ReportsStatCard
-          title="Leave Requests"
-          value={
-            summary.totalLeaveRequests
-          }
-          note="Total leave requests submitted during this period."
-          icon={
-            <BeachAccessRounded />
-          }
-          tone="orange"
-          index={3}
-        />
-      </section>
+          <ReportsStatCard
+            title="Completed Tasks"
+            value={summary.completedTasks}
+            note={`${Number(
+              summary.workingHours ?? 0
+            ).toFixed(1)} working hours recorded.`}
+            icon={<AssignmentTurnedInRounded />}
+            tone="purple"
+            index={2}
+          />
 
-      <ReportsToolbar
-        search={search}
-        departmentFilter={
-          departmentFilter
-        }
-        range={range}
-        scope={scope}
-        departments={departments}
-        loading={refreshing}
-        hasActiveFilters={
-          hasActiveFilters
-        }
-        onSearchChange={setSearch}
-        onDepartmentChange={
-          setDepartmentFilter
-        }
-        onRangeChange={setRange}
-        onScopeChange={setScope}
-        onClearFilters={
-          clearFilters
-        }
-        onRefresh={() =>
-          void fetchReports(true)
-        }
-      />
-
-      {(scope === "all" ||
-        scope === "attendance" ||
-        scope ===
-          "productivity") && (
-        <section
-          className={`grid gap-6 ${
-            scope === "all"
-              ? "xl:grid-cols-2"
-              : "grid-cols-1"
-          }`}
-        >
-          {(scope === "all" ||
-            scope ===
-              "attendance") && (
-            <AttendanceTrendChart
-              data={
-                attendanceTrend
-              }
-              loading={refreshing}
-            />
-          )}
-
-          {(scope === "all" ||
-            scope ===
-              "productivity") && (
-            <ProductivityTrendChart
-              data={productivityTrend}
-              loading={refreshing}
-            />
-          )}
+          <ReportsStatCard
+            title="Leave Requests"
+            value={summary.totalLeaveRequests}
+            note="Total leave requests submitted during this period."
+            icon={<BeachAccessRounded />}
+            tone="orange"
+            index={3}
+          />
         </section>
-      )}
 
-      {(scope === "all" ||
-        scope === "leave") && (
-        <LeaveAnalyticsChart
-          data={leaveAnalytics}
+        <ReportsToolbar
+          search={search}
+          departmentFilter={departmentFilter}
+          range={range}
+          scope={scope}
+          departments={departments}
+          loading={refreshing}
+          hasActiveFilters={hasActiveFilters}
+          onSearchChange={setSearch}
+          onDepartmentChange={setDepartmentFilter}
+          onRangeChange={setRange}
+          onScopeChange={setScope}
+          onClearFilters={clearFilters}
+          onRefresh={() => void fetchReports(true)}
+        />
+
+        {(scope === "all" ||
+          scope === "attendance" ||
+          scope === "productivity") && (
+          <section
+            className={`grid gap-6 ${
+              scope === "all"
+                ? "xl:grid-cols-2"
+                : "grid-cols-1"
+            }`}
+          >
+            {(scope === "all" ||
+              scope === "attendance") && (
+              <AttendanceTrendChart
+                data={attendanceTrend}
+                loading={refreshing}
+              />
+            )}
+
+            {(scope === "all" ||
+              scope === "productivity") && (
+              <ProductivityTrendChart
+                data={productivityTrend}
+                loading={refreshing}
+              />
+            )}
+          </section>
+        )}
+
+        {(scope === "all" || scope === "leave") && (
+          <LeaveAnalyticsChart
+            data={leaveAnalytics}
+            loading={refreshing}
+          />
+        )}
+
+        <DepartmentPerformanceTable
+          data={filteredDepartmentData}
           loading={refreshing}
         />
-      )}
-
-      <DepartmentPerformanceTable
-        data={
-          filteredDepartmentData
-        }
-        loading={refreshing}
-      />
-    </div>
-  </main>
-);
+      </div>
+    </main>
+  );
 };
 
 export default Reports;

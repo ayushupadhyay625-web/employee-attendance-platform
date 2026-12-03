@@ -1,3 +1,4 @@
+
 import {
   Activity,
   ArrowRight,
@@ -11,7 +12,7 @@ import {
 import type {
   ReportsSummary,
   TopEmployee,
-} from "../../pages/Reports";
+} from "./reportTypes";
 
 type AIInsightsProps = {
   summary: ReportsSummary;
@@ -33,18 +34,24 @@ const AIInsights = ({
   topEmployees,
 }: AIInsightsProps) => {
   const topDepartment =
-    topEmployees[0]?.department?.trim() || "Not available";
+    topEmployees[0]?.department?.trim() ||
+    "Not available";
 
   const attentionCount = Math.max(
     0,
-    Math.round((100 - Number(summary.averageProductivity || 0)) / 10),
+    Math.round(
+      (100 -
+        Number(
+          summary.productivityScore || 0
+        )) / 10
+    )
   );
 
   const items: InsightItem[] = [
     {
       title: "Attendance Performance",
       text: `Overall attendance currently stands at ${Number(
-        summary.attendanceRate || 0,
+        summary.attendanceRate || 0
       ).toFixed(1)}%.`,
       icon: ShieldCheck,
       badge: "Healthy",
@@ -56,7 +63,7 @@ const AIInsights = ({
     {
       title: "Productivity Overview",
       text: `Average employee productivity is ${Number(
-        summary.averageProductivity || 0,
+        summary.productivityScore || 0
       ).toFixed(1)}%.`,
       icon: TrendingUp,
       badge: "Improving",
@@ -74,7 +81,8 @@ const AIInsights = ({
             } may require a performance review.`
           : "No urgent employee performance review is required.",
       icon: BadgeAlert,
-      badge: attentionCount > 0 ? "Review" : "Stable",
+      badge:
+        attentionCount > 0 ? "Review" : "Stable",
       iconStyle:
         attentionCount > 0
           ? "bg-rose-100 text-rose-700"
@@ -112,7 +120,10 @@ const AIInsights = ({
               <BrainCircuit size={20} />
 
               <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-white shadow">
-                <Sparkles size={10} className="text-violet-600" />
+                <Sparkles
+                  size={10}
+                  className="text-violet-600"
+                />
               </span>
             </div>
 
@@ -174,7 +185,7 @@ const AIInsights = ({
                   </div>
                 </div>
               </article>
-            ),
+            )
           )}
         </div>
 

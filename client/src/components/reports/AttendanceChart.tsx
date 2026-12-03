@@ -12,7 +12,9 @@ import {
 } from "recharts";
 
 import { Download } from "lucide-react";
-import type { AttendanceTrendItem } from "../../pages/Reports";
+import type {
+  AttendanceTrendItem,
+} from "./reportTypes";
 
 type AttendanceChartProps = {
   data: AttendanceTrendItem[];

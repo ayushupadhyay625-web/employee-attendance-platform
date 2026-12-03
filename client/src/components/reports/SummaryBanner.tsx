@@ -1,3 +1,4 @@
+
 import {
   CalendarCheck2,
   FileClock,
@@ -5,7 +6,7 @@ import {
   UsersRound,
 } from "lucide-react";
 
-import type { ReportsSummary } from "../../pages/Reports";
+import type { ReportsSummary } from "./reportTypes";
 
 type SummaryBannerProps = {
   summary: ReportsSummary;
@@ -16,21 +17,35 @@ const SummaryBanner = ({
   summary,
   loading,
 }: SummaryBannerProps) => {
+  const attendanceRate = Number(
+    summary.attendanceRate ?? 0
+  );
+
+  const productivity = Number(
+    summary.averageProductivity ??
+      summary.productivityScore ??
+      0
+  );
+
+  const totalEmployees = Number(
+    summary.totalEmployees ?? 0
+  );
+
   const metrics = [
     {
       title: "Overall Attendance",
-      value: `${summary.attendanceRate}%`,
+      value: `${attendanceRate.toFixed(1)}%`,
       change: "8.2%",
       description: "from last month",
       icon: CalendarCheck2,
       gradient: "from-indigo-500 to-blue-600",
       glow: "shadow-indigo-200",
       badge: "bg-indigo-50 text-indigo-700",
-      progress: summary.attendanceRate,
+      progress: attendanceRate,
     },
     {
       title: "Active Employees",
-      value: summary.totalEmployees.toLocaleString("en-IN"),
+      value: totalEmployees.toLocaleString("en-IN"),
       change: "12",
       description: "new this week",
       icon: UsersRound,
@@ -41,14 +56,14 @@ const SummaryBanner = ({
     },
     {
       title: "Productivity Score",
-      value: `${summary.averageProductivity}%`,
+      value: `${productivity.toFixed(1)}%`,
       change: "6.7%",
       description: "from last month",
       icon: TrendingUp,
       gradient: "from-orange-400 to-rose-500",
       glow: "shadow-orange-200",
       badge: "bg-orange-50 text-orange-700",
-      progress: summary.averageProductivity,
+      progress: productivity,
     },
     {
       title: "Pending Leaves",
@@ -66,7 +81,9 @@ const SummaryBanner = ({
   return (
     <section className="relative mb-6 overflow-hidden rounded-[32px] border border-white/70 bg-[linear-gradient(120deg,#f4efff_0%,#edf5ff_42%,#fff0f7_100%)] p-5 shadow-[0_24px_70px_rgba(94,72,160,0.16)] md:p-7">
       <div className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-violet-300/30 blur-3xl" />
+
       <div className="pointer-events-none absolute -bottom-28 left-1/2 h-64 w-64 rounded-full bg-blue-300/25 blur-3xl" />
+
       <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-pink-300/30 blur-3xl" />
 
       <div className="relative mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -126,6 +143,7 @@ const SummaryBanner = ({
                     className={`relative grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${gradient} text-white shadow-xl ${glow} transition-all duration-500 group-hover:rotate-6 group-hover:scale-110 group-hover:shadow-2xl`}
                   >
                     <Icon size={27} strokeWidth={2.2} />
+
                     <span className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-[3px] border-white bg-emerald-400 shadow-sm" />
                   </div>
                 </div>
@@ -145,14 +163,25 @@ const SummaryBanner = ({
                 <div className="mt-5">
                   <div className="mb-2 flex items-center justify-between text-[10px] font-medium text-slate-400">
                     <span>Performance</span>
-                    <span>{Math.round(progress)}%</span>
+
+                    <span>
+                      {Math.round(
+                        Math.min(
+                          Math.max(Number(progress) || 0, 0),
+                          100
+                        )
+                      )}%
+                    </span>
                   </div>
 
                   <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                     <div
                       className={`relative h-full overflow-hidden rounded-full bg-gradient-to-r ${gradient} transition-all duration-1000`}
                       style={{
-                        width: `${Math.min(Math.max(progress, 0), 100)}%`,
+                        width: `${Math.min(
+                          Math.max(Number(progress) || 0, 0),
+                          100
+                        )}%`,
                       }}
                     >
                       <div className="absolute inset-y-0 -left-full w-16 skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/60 to-transparent transition-all duration-1000 group-hover:left-[130%]" />
