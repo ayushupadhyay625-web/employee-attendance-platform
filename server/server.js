@@ -35,6 +35,7 @@ const allowedOrigins = [
   process.env.CLIENT_URL,
 
   // Local development
+  "https://workforce360-frontend-6ugb.onrender.com",
   "http://localhost:5173",
   "http://localhost:5174",
   "http://localhost:5175",
